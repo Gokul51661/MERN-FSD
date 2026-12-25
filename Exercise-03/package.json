@@ -1,0 +1,24 @@
+{
+  "name": "03-mern-bank-loan-requests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "T.I.M.E MERN FSD Exercise 03: Bank Loan Request Management System",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "admin:create": "node scripts/createAdmin.js",
+    "test": "node --test",
+    "check": "node --check index.js && node --check controller/authController.js && node --check controller/userController.js && node --check controller/requestController.js && node --check service/requestServices.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5"
+  }
+}

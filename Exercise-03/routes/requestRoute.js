@@ -1,0 +1,12 @@
+const express = require('express');
+const controller = require('../controller/requestController');
+const { protect, authorizeRoles } = require('../middleware/authMiddleware');
+const router = express.Router();
+router.post('/', protect, authorizeRoles('USER'), controller.createRequest);
+router.get('/my', protect, authorizeRoles('USER'), controller.getMyRequests);
+router.get('/', protect, authorizeRoles('ADMIN'), controller.getAllRequests);
+router.get('/:id', protect, controller.getRequest);
+router.patch('/:id', protect, authorizeRoles('USER'), controller.updateRequest);
+router.patch('/:id/cancel', protect, authorizeRoles('USER'), controller.cancelRequest);
+router.patch('/:id/status', protect, authorizeRoles('ADMIN'), controller.decideRequest);
+module.exports = router;

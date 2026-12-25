@@ -1,0 +1,2190 @@
+{
+  "info": {
+    "name": "MERN-FSD Bank Requests",
+    "description": "Bank loan request management API. Run requests in order. Create the initial admin using npm run admin:create before login. Cookie tokens are stored separately as collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Set locally after creating the admin"
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "userAId",
+      "value": ""
+    },
+    {
+      "key": "userBId",
+      "value": ""
+    },
+    {
+      "key": "requestAId",
+      "value": ""
+    },
+    {
+      "key": "requestInjectedId",
+      "value": ""
+    },
+    {
+      "key": "requestBId",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userAToken",
+      "value": ""
+    },
+    {
+      "key": "userBToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Health check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"01 Health check: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"01 Health check: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Server is running\"); });",
+              "pm.test(\"01 Health check: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Admin login (create first with npm run admin:create)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"02 Admin login (create first with npm run admin:create): status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"02 Admin login (create first with npm run admin:create): exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Login successful\"); });",
+              "pm.test(\"02 Admin login (create first with npm run admin:create): response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"adminId\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);",
+              "const setCookie = pm.response.headers.get('Set-Cookie'); if (setCookie) pm.collectionVariables.set(\"adminToken\", decodeURIComponent(setCookie.match(/token=([^;]+)/)[1]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Register USER A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman User\",\"email\":\"usera@example.com\",\"password\":\"PostmanPass!\",\"age\":27}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"03 Register USER A: status 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"03 Register USER A: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"); });",
+              "pm.test(\"03 Register USER A: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"userAId\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login USER A",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"usera@example.com\",\"password\":\"PostmanPass!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"04 Login USER A: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"04 Login USER A: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Login successful\"); });",
+              "pm.test(\"04 Login USER A: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"userAId\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);",
+              "const setCookie = pm.response.headers.get('Set-Cookie'); if (setCookie) pm.collectionVariables.set(\"userAToken\", decodeURIComponent(setCookie.match(/token=([^;]+)/)[1]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Register USER B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Postman User B\",\"email\":\"userb@example.com\",\"password\":\"PostmanPass!\",\"age\":31}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"05 Register USER B: status 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"05 Register USER B: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"User registered successfully\"); });",
+              "pm.test(\"05 Register USER B: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"userBId\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Login USER B",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"userb@example.com\",\"password\":\"PostmanPass!\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"06 Login USER B: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"06 Login USER B: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Login successful\"); });",
+              "pm.test(\"06 Login USER B: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"userBId\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);",
+              "const setCookie = pm.response.headers.get('Set-Cookie'); if (setCookie) pm.collectionVariables.set(\"userBToken\", decodeURIComponent(setCookie.match(/token=([^;]+)/)[1]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 USER A creates valid request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"loanType\":\"PERSONAL\",\"amount\":250000,\"tenureMonths\":48,\"purpose\":\"Home renovation and repairs\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"07 USER A creates valid request: status 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"07 USER A creates valid request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.test(\"07 USER A creates valid request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"requestAId\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);",
+              "pm.test('status is PENDING', function(){pm.expect(pm.response.json().request.status).to.eql('PENDING');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Ignore injected owner, status and reviewer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"loanType\":\"PERSONAL\",\"amount\":250000,\"tenureMonths\":48,\"purpose\":\"Home renovation and repairs\",\"user\":\"{{userBId}}\",\"status\":\"APPROVED\",\"reviewedBy\":\"{{adminId}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"08 Ignore injected owner, status and reviewer: status 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"08 Ignore injected owner, status and reviewer: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.test(\"08 Ignore injected owner, status and reviewer: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"requestInjectedId\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);",
+              "pm.test('server controls fields', function(){const r=pm.response.json().request;pm.expect(r.status).to.eql('PENDING');pm.expect(String(r.user._id||r.user)).to.eql(pm.collectionVariables.get('userAId'));pm.expect(r.reviewedBy).to.eql(null);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Unauthenticated request creation denied",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"loanType\":\"PERSONAL\",\"amount\":250000,\"tenureMonths\":48,\"purpose\":\"Home renovation and repairs\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"09 Unauthenticated request creation denied: status 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"09 Unauthenticated request creation denied: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Not authorized, please login\"); });",
+              "pm.test(\"09 Unauthenticated request creation denied: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 ADMIN cannot create a USER loan request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"loanType\":\"PERSONAL\",\"amount\":250000,\"tenureMonths\":48,\"purpose\":\"Home renovation and repairs\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"10 ADMIN cannot create a USER loan request: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"10 ADMIN cannot create a USER loan request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"); });",
+              "pm.test(\"10 ADMIN cannot create a USER loan request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Invalid loan fields rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"loanType\":\"AUTO\",\"amount\":10,\"tenureMonths\":6.5,\"purpose\":\"short\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"11 Invalid loan fields rejected: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"11 Invalid loan fields rejected: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"11 Invalid loan fields rejected: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Missing required fields rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"12 Missing required fields rejected: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"12 Missing required fields rejected: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"12 Missing required fields rejected: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 USER A fetches own requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/my",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "my"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"13 USER A fetches own requests: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"13 USER A fetches own requests: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"13 USER A fetches own requests: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "pm.test('count and list returned', function(){pm.expect(pm.response.json().count).to.be.a('number');pm.expect(pm.response.json().requests).to.be.an('array');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 ADMIN denied USER-only endpoint",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/my",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "my"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"14 ADMIN denied USER-only endpoint: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"14 ADMIN denied USER-only endpoint: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"); });",
+              "pm.test(\"14 ADMIN denied USER-only endpoint: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 USER denied ADMIN-only endpoint",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"15 USER denied ADMIN-only endpoint: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"15 USER denied ADMIN-only endpoint: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });",
+              "pm.test(\"15 USER denied ADMIN-only endpoint: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 ADMIN fetches all requests and populated users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"16 ADMIN fetches all requests and populated users: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"16 ADMIN fetches all requests and populated users: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"16 ADMIN fetches all requests and populated users: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "pm.test('populated user has no password', function(){const r=pm.response.json().requests[0];pm.expect(r.user).to.have.property('email');pm.expect(r.user).not.to.have.property('password');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Owner reads a request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"17 Owner reads a request: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"17 Owner reads a request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"); });",
+              "pm.test(\"17 Owner reads a request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 USER B cannot read USER A request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"18 USER B cannot read USER A request: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"18 USER B cannot read USER A request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: you can only access your own requests\"); });",
+              "pm.test(\"18 USER B cannot read USER A request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 ADMIN reads another user request",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"19 ADMIN reads another user request: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"19 ADMIN reads another user request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request fetched successfully\"); });",
+              "pm.test(\"19 ADMIN reads another user request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Malformed request id rejected",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/not-an-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "not-an-id"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"20 Malformed request id rejected: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"20 Malformed request id rejected: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Invalid request id\"); });",
+              "pm.test(\"20 Malformed request id rejected: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Unknown request id returns not found",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/507f1f77bcf86cd799439011",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "507f1f77bcf86cd799439011"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"21 Unknown request id returns not found: status 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"21 Unknown request id returns not found: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request not found\"); });",
+              "pm.test(\"21 Unknown request id returns not found: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Owner edits pending request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\":300000}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"22 Owner edits pending request: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"22 Owner edits pending request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request updated successfully\"); });",
+              "pm.test(\"22 Owner edits pending request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Edit rejects server-controlled fields",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"APPROVED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"23 Edit rejects server-controlled fields: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"23 Edit rejects server-controlled fields: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Only loanType, amount, tenureMonths and purpose can be edited\"); });",
+              "pm.test(\"23 Edit rejects server-controlled fields: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Empty edit body rejected",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"24 Empty edit body rejected: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"24 Empty edit body rejected: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"No fields provided to update\"); });",
+              "pm.test(\"24 Empty edit body rejected: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Invalid amount during edit rejected",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\":1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"25 Invalid amount during edit rejected: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"25 Invalid amount during edit rejected: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Validation failed\"); });",
+              "pm.test(\"25 Invalid amount during edit rejected: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 USER B cannot edit USER A request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\":400000}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"26 USER B cannot edit USER A request: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"26 USER B cannot edit USER A request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: only the owner can edit or cancel this request\"); });",
+              "pm.test(\"26 USER B cannot edit USER A request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 ADMIN cannot edit request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\":400000}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"27 ADMIN cannot edit request: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"27 ADMIN cannot edit request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: USER role required\"); });",
+              "pm.test(\"27 ADMIN cannot edit request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Owner cancels pending request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestInjectedId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestInjectedId}}",
+            "cancel"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"28 Owner cancels pending request: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"28 Owner cancels pending request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request cancelled successfully\"); });",
+              "pm.test(\"28 Owner cancels pending request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Cancelled request is locked",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\":400000}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestInjectedId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestInjectedId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"29 Cancelled request is locked: status 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"29 Cancelled request is locked: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request is already CANCELLED and cannot be changed\"); });",
+              "pm.test(\"29 Cancelled request is locked: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 USER cannot decide request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"APPROVED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"30 USER cannot decide request: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"30 USER cannot decide request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });",
+              "pm.test(\"30 USER cannot decide request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Invalid decision status rejected",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"PENDING\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"31 Invalid decision status rejected: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"31 Invalid decision status rejected: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Status must be APPROVED or REJECTED\"); });",
+              "pm.test(\"31 Invalid decision status rejected: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Rejection requires remarks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"REJECTED\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"32 Rejection requires remarks: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"32 Rejection requires remarks: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Remarks are required when rejecting a request\"); });",
+              "pm.test(\"32 Rejection requires remarks: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 ADMIN approves with remarks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"APPROVED\",\"remarks\":\"Approved after review\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"33 ADMIN approves with remarks: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"33 ADMIN approves with remarks: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request approved successfully\"); });",
+              "pm.test(\"33 ADMIN approves with remarks: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 ADMIN rejects another pending request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"loanType\":\"PERSONAL\",\"amount\":250000,\"tenureMonths\":48,\"purpose\":\"Home renovation and repairs\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"34 ADMIN rejects another pending request: status 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"34 ADMIN rejects another pending request: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request created successfully\"); });",
+              "pm.test(\"34 ADMIN rejects another pending request: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "const j = pm.response.json(); if (j.user && j.user._id) pm.collectionVariables.set(\"\", j.user._id); if (j.request && j.request._id) pm.collectionVariables.set(\"requestBId\", j.request._id); if (j.requests && j.requests[0]) pm.collectionVariables.set('anyRequestId', j.requests[0]._id); if (j.deletedRequests !== undefined) pm.collectionVariables.set('deletedRequests', j.deletedRequests);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 ADMIN rejects USER B request with remarks",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"REJECTED\",\"remarks\":\"Income details need clarification\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestBId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestBId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"35 ADMIN rejects USER B request with remarks: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"35 ADMIN rejects USER B request with remarks: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request rejected successfully\"); });",
+              "pm.test(\"35 ADMIN rejects USER B request with remarks: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Re-decision of final request is locked",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"REJECTED\",\"remarks\":\"Second review\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}",
+            "status"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"36 Re-decision of final request is locked: status 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"36 Re-decision of final request is locked: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"); });",
+              "pm.test(\"36 Re-decision of final request is locked: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Approved request cannot be cancelled",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}",
+            "cancel"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"37 Approved request cannot be cancelled: status 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"37 Approved request cannot be cancelled: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request is already APPROVED and cannot be changed\"); });",
+              "pm.test(\"37 Approved request cannot be cancelled: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 ADMIN lists users without password; USER denied",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"38 ADMIN lists users without password; USER denied: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"38 ADMIN lists users without password; USER denied: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Users fetched successfully\"); });",
+              "pm.test(\"38 ADMIN lists users without password; USER denied: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "pm.test('no user password exposed',function(){pm.expect(pm.response.json().users[0]).not.to.have.property('password');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 ADMIN user ID checks (valid, malformed, unknown)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{userAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"39 ADMIN user ID checks (valid, malformed, unknown): status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"39 ADMIN user ID checks (valid, malformed, unknown): exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"User fetched successfully\"); });",
+              "pm.test(\"39 ADMIN user ID checks (valid, malformed, unknown): response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "pm.test('user password absent',function(){pm.expect(pm.response.json().user).not.to.have.property('password');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 ADMIN fetches one user requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userBId}}/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{userBId}}",
+            "requests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"40 ADMIN fetches one user requests: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"40 ADMIN fetches one user requests: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Requests fetched successfully\"); });",
+              "pm.test(\"40 ADMIN fetches one user requests: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "pm.test('count included',function(){pm.expect(pm.response.json().count).to.be.a('number');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "41 Request DELETE is 404 and user deletion cascades",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"41 Request DELETE is 404 and user deletion cascades: status 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"41 Request DELETE is 404 and user deletion cascades: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Route not found\"); });",
+              "pm.test(\"41 Request DELETE is 404 and user deletion cascades: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "42 ADMIN deletes USER A; USER denied, ADMIN protected, stale cookie invalid",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{userAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"42 ADMIN deletes USER A; USER denied, ADMIN protected, stale cookie invalid: status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"42 ADMIN deletes USER A; USER denied, ADMIN protected, stale cookie invalid: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"User and their requests deleted successfully\"); });",
+              "pm.test(\"42 ADMIN deletes USER A; USER denied, ADMIN protected, stale cookie invalid: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });",
+              "pm.test('cascade count returned',function(){pm.expect(pm.response.json().deletedRequests).to.be.a('number');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "43 USER is denied user deletion",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userBId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{userBId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"43 USER is denied user deletion: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"43 USER is denied user deletion: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });",
+              "pm.test(\"43 USER is denied user deletion: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "44 ADMIN account cannot be deleted",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{adminId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "{{adminId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"44 ADMIN account cannot be deleted: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"44 ADMIN account cannot be deleted: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"ADMIN account cannot be deleted\"); });",
+              "pm.test(\"44 ADMIN account cannot be deleted: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "45 Deleted USER A old cookie is rejected by /me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userAToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"45 Deleted USER A old cookie is rejected by /me: status 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"45 Deleted USER A old cookie is rejected by /me: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"User no longer exists\"); });",
+              "pm.test(\"45 Deleted USER A old cookie is rejected by /me: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "46 Unknown route returns exact 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/does-not-exist",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "does-not-exist"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"46 Unknown route returns exact 404: status 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"46 Unknown route returns exact 404: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Route not found\"); });",
+              "pm.test(\"46 Unknown route returns exact 404: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "47 USER is denied admin user listing",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{userBToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"47 USER is denied admin user listing: status 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"47 USER is denied admin user listing: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Access denied: ADMIN role required\"); });",
+              "pm.test(\"47 USER is denied admin user listing: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "48 Malformed user id rejected",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/not-an-id",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "not-an-id"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"48 Malformed user id rejected: status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"48 Malformed user id rejected: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Invalid user id\"); });",
+              "pm.test(\"48 Malformed user id rejected: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "49 Unknown user id not found",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/507f1f77bcf86cd799439011",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "users",
+            "507f1f77bcf86cd799439011"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"49 Unknown user id not found: status 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"49 Unknown user id not found: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"User not found\"); });",
+              "pm.test(\"49 Unknown user id not found: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "50 Cascade verification: deleted USER A request no longer exists",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "token={{adminToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestAId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestAId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"50 Cascade verification: deleted USER A request no longer exists: status 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"50 Cascade verification: deleted USER A request no longer exists: exact message\", function () { pm.expect(pm.response.json().message).to.eql(\"Request not found\"); });",
+              "pm.test(\"50 Cascade verification: deleted USER A request no longer exists: response envelope\", function () { pm.expect(pm.response.json()).to.have.property('success'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+{
+  "info": {
+    "name": "MERN FSD User Management API (26 Test Cases)",
+    "description": "Complete Postman collection covering all 26 test cases from T.I.M.E MERN FSD Exercise 01.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "userId", "value": "" },
+    { "key": "adminUserId", "value": "" },
+    { "key": "boundaryUserId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Health payload matches contract', () => {",
+              "  pm.expect(json.status).to.eql('OK');",
+              "  pm.expect(json.message).to.eql('Server is running');",
+              "});",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "02. Create Valid User (USER)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Response contract valid', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.message).to.eql('User created successfully');",
+              "  pm.expect(json.data.role).to.eql('USER');",
+              "});",
+              "pm.test('Password excluded', () => pm.expect(json.data).to.not.have.property('password'));",
+              "if (json.data && json.data._id) pm.collectionVariables.set('userId', json.data._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"Strong@123\",\n  \"age\": 24\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "03. Create ADMIN User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Role is ADMIN', () => pm.expect(json.data.role).to.eql('ADMIN'));",
+              "pm.test('Password excluded', () => pm.expect(json.data).to.not.have.property('password'));",
+              "if (json.data && json.data._id) pm.collectionVariables.set('adminUserId', json.data._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Admin User\",\n  \"email\": \"admin.user@example.com\",\n  \"password\": \"Admin@123\",\n  \"age\": 30,\n  \"role\": \"ADMIN\"\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "04. Invalid Role",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "const json = pm.response.json();",
+              "pm.test('Validation failed response', () => {",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('Validation failed');",
+              "  pm.expect(json.errors).to.be.an('array').that.is.not.empty;",
+              "});",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invalid Role User\",\n  \"email\": \"invalid.role@example.com\",\n  \"password\": \"Strong@123\",\n  \"age\": 25,\n  \"role\": \"SUPERADMIN\"\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "05. Missing Name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "const json = pm.response.json();",
+              "pm.test('Validation failed', () => pm.expect(json.success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"noname@example.com\",\n  \"password\": \"Strong@123\",\n  \"age\": 25\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "06. Invalid Email",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Bad Email\",\n  \"email\": \"bad-email-format\",\n  \"password\": \"Strong@123\",\n  \"age\": 25\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "07. Short Password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Short Pass\",\n  \"email\": \"short@example.com\",\n  \"password\": \"Ab@1\",\n  \"age\": 25\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "08. Password Without Uppercase",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"No Uppercase\",\n  \"email\": \"noupper@example.com\",\n  \"password\": \"strong@123\",\n  \"age\": 25\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "09. Password Without Lowercase",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"No Lowercase\",\n  \"email\": \"nolower@example.com\",\n  \"password\": \"STRONG@123\",\n  \"age\": 25\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "10. Password Without Special Character",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"No Special\",\n  \"email\": \"nospecial@example.com\",\n  \"password\": \"Strong1234\",\n  \"age\": 25\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "11. Age 17 (Below Minimum)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Minor User\",\n  \"email\": \"minor@example.com\",\n  \"password\": \"Strong@123\",\n  \"age\": 17\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "12. Age 18 (Minimum Boundary)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Age is 18', () => pm.expect(json.data.age).to.eql(18));",
+              "pm.test('Password excluded', () => pm.expect(json.data).to.not.have.property('password'));",
+              "if (json.data && json.data._id) pm.collectionVariables.set('boundaryUserId', json.data._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Boundary User\",\n  \"email\": \"age18@example.com\",\n  \"password\": \"Strong@123\",\n  \"age\": 18\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "13. Duplicate Email",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 409', () => pm.response.to.have.status(409));",
+              "const json = pm.response.json();",
+              "pm.test('Duplicate email message', () => {",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('Email already exists');",
+              "});",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Duplicate User\",\n  \"email\": \"JOHN.DOE@EXAMPLE.COM\",\n  \"password\": \"Strong@123\",\n  \"age\": 26\n}"
+        },
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "14. Get All Users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Contract valid', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.count).to.be.a('number');",
+              "  pm.expect(json.data).to.be.an('array');",
+              "});",
+              "pm.test('Passwords excluded from all users', () => {",
+              "  json.data.forEach(u => pm.expect(u).to.not.have.property('password'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users"
+      }
+    },
+    {
+      "name": "15. Get User by Valid ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Success is true', () => pm.expect(json.success).to.eql(true));",
+              "pm.test('Password excluded', () => pm.expect(json.data).to.not.have.property('password'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "16. Get Nonexistent User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+              "const json = pm.response.json();",
+              "pm.test('User not found message', () => {",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('User not found');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/000000000000000000000000"
+      }
+    },
+    {
+      "name": "17. Invalid ObjectId",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/users/not-a-valid-object-id"
+      }
+    },
+    {
+      "name": "18. Update Age Only",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Age updated', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.message).to.eql('User updated successfully');",
+              "  pm.expect(json.data.age).to.eql(29);",
+              "});",
+              "pm.test('Password excluded', () => pm.expect(json.data).to.not.have.property('password'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 29\n}"
+        },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "19. Update Invalid Age",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"age\": 16\n}"
+        },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "20. Duplicate Email During Update",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 409', () => pm.response.to.have.status(409));",
+              "const json = pm.response.json();",
+              "pm.test('Duplicate email message', () => {",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('Email already exists');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin.user@example.com\"\n}"
+        },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "21. Update Valid Password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Update succeeded', () => pm.expect(json.success).to.eql(true));",
+              "pm.test('Password excluded', () => pm.expect(json.data).to.not.have.property('password'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"Updated@456\"\n}"
+        },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "22. Update Weak Password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));",
+              "pm.test('No password leaked', () => pm.expect(pm.response.text()).to.not.include('\"password\"'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"weak\"\n}"
+        },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "23. Empty PATCH Body",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+              "pm.test('Validation failed', () => pm.expect(pm.response.json().success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "24. Delete Existing User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('Delete contract valid', () => {",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.message).to.eql('User deleted successfully');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "25. Delete Same User Again",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+              "const json = pm.response.json();",
+              "pm.test('User not found', () => {",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('User not found');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/users/{{userId}}"
+      }
+    },
+    {
+      "name": "26. Unknown Route",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+              "pm.test('Success is false', () => pm.expect(pm.response.json().success).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/unknown-endpoint"
+      }
+    }
+  ]
+}

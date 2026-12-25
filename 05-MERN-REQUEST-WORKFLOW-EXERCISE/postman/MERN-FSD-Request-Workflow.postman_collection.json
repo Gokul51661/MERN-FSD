@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "MERN FSD Exercise 05 - Loan Request Workflow (30 API Tests)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "30 API test cases covering authentication, role-based access, ownership, draft privacy, soft delete, validation, and lifecycle transitions."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "userEmail", "value": "userA@example.com" },
+    { "key": "userPassword", "value": "User@1234" },
+    { "key": "otherUserEmail", "value": "userB@example.com" },
+    { "key": "otherUserPassword", "value": "User@1234" },
+    { "key": "adminEmail", "value": "admin@example.com" },
+    { "key": "adminPassword", "value": "REPLACE_WITH_ADMIN_PASSWORD" },
+    { "key": "draftId", "value": "" },
+    { "key": "pendingId", "value": "" }
+  ],
+  "item": [
+    { "name": "01 Health check (200)", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "02 Unknown route (404 Route not found)", "request": { "method": "GET", "url": "{{baseUrl}}/api/does-not-exist" } },
+    { "name": "03 Register User A (201, USER role)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"User A\",\"email\":\"{{userEmail}}\",\"password\":\"{{userPassword}}\",\"age\":25}" }, "url": "{{baseUrl}}/api/auth/register" } },
+    { "name": "04 Register duplicate email (409)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"User A\",\"email\":\"{{userEmail}}\",\"password\":\"{{userPassword}}\",\"age\":25}" }, "url": "{{baseUrl}}/api/auth/register" } },
+    { "name": "05 Register User B (201)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"User B\",\"email\":\"{{otherUserEmail}}\",\"password\":\"{{otherUserPassword}}\",\"age\":28}" }, "url": "{{baseUrl}}/api/auth/register" } },
+    { "name": "06 Login User A (200, sets HttpOnly cookie)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"{{userEmail}}\",\"password\":\"{{userPassword}}\"}" }, "url": "{{baseUrl}}/api/auth/login" } },
+    { "name": "07 Current user /me (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" } },
+    { "name": "08 Unauthenticated /api/requests/my (401)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/my" } },
+    { "name": "09 Create draft invalid loanType (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"loanType\":\"GOLD\",\"amount\":50000,\"tenureMonths\":12,\"purpose\":\"Invalid loan type test case\"}" }, "url": "{{baseUrl}}/api/requests" } },
+    { "name": "10 Create draft invalid amount (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"loanType\":\"HOME\",\"amount\":5000,\"tenureMonths\":12,\"purpose\":\"Amount below minimum limit\"}" }, "url": "{{baseUrl}}/api/requests" } },
+    { "name": "11 Create draft decimal tenure (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"loanType\":\"HOME\",\"amount\":50000,\"tenureMonths\":12.5,\"purpose\":\"Decimal tenure validation check\"}" }, "url": "{{baseUrl}}/api/requests" } },
+    { "name": "12 Create valid draft (201 Draft created successfully)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"loanType\":\"HOME\",\"amount\":500000,\"tenureMonths\":60,\"purpose\":\"Home renovation and painting work\"}" }, "url": "{{baseUrl}}/api/requests" } },
+    { "name": "13 List my requests includes DRAFT (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/my" } },
+    { "name": "14 USER accessing ADMIN list (403)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" } },
+    { "name": "15 Malformed request id (400 Invalid request id)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/invalid-id" } },
+    { "name": "16 Edit draft with empty body (400)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{baseUrl}}/api/requests/{{draftId}}" } },
+    { "name": "17 Edit draft with extra key status (400)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"APPROVED\"}" }, "url": "{{baseUrl}}/api/requests/{{draftId}}" } },
+    { "name": "18 Edit draft valid fields (200 Draft updated successfully)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"amount\":650000,\"tenureMonths\":72}" }, "url": "{{baseUrl}}/api/requests/{{draftId}}" } },
+    { "name": "19 Cancel DRAFT request (409 Only PENDING requests can be cancelled)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/requests/{{draftId}}/cancel" } },
+    { "name": "20 Submit draft (200 Request submitted successfully)", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/requests/{{draftId}}/submit" } },
+    { "name": "21 Edit PENDING request (409 Only DRAFT requests can be edited)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"amount\":700000}" }, "url": "{{baseUrl}}/api/requests/{{pendingId}}" } },
+    { "name": "22 Discard PENDING request (409 Only DRAFT requests can be discarded)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{pendingId}}" } },
+    { "name": "23 User B opens User A request (403)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/{{pendingId}}" } },
+    { "name": "24 ADMIN login (200)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}" }, "url": "{{baseUrl}}/api/auth/login" } },
+    { "name": "25 ADMIN list excludes DRAFT (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests" } },
+    { "name": "26 ADMIN opens DRAFT by id (404 Request not found)", "request": { "method": "GET", "url": "{{baseUrl}}/api/requests/{{draftId}}" } },
+    { "name": "27 ADMIN rejects without remarks (400)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"REJECTED\",\"remarks\":\"\"}" }, "url": "{{baseUrl}}/api/requests/{{pendingId}}/status" } },
+    { "name": "28 ADMIN approves PENDING (200 Request approved successfully)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"APPROVED\",\"remarks\":\"Verified documents\"}" }, "url": "{{baseUrl}}/api/requests/{{pendingId}}/status" } },
+    { "name": "29 ADMIN re-decides APPROVED (409)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"REJECTED\",\"remarks\":\"Trying again\"}" }, "url": "{{baseUrl}}/api/requests/{{pendingId}}/status" } },
+    { "name": "30 USER discards DRAFT (200, soft deleted, hidden as 404)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/requests/{{draftId}}" } }
+  ]
+}
